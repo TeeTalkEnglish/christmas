@@ -43,10 +43,11 @@ const App = {
   renderNav() {
     const nav = document.getElementById("lessonNav");
     const saved = Progress.load();
-    let html = `<div class="lesson-nav-group">ONE-STORY LESSON</div>
-      <button class="lesson-link ${this.state.landing ? "" : "active"} ${saved.completed[1] ? "complete" : ""}" type="button" data-index="0">
-        <span class="lesson-num"><span>1</span></span><span class="lesson-link-text">How to Tell a Story</span>
-      </button>`;
+    let html = `<div class="lesson-nav-group">CHRISTMAS LESSONS</div>
+      ${lessons.map((lesson, index) => `
+        <button class="lesson-link ${!this.state.landing && this.state.lessonIndex === index ? "active" : ""} ${saved.completed[index + 1] ? "complete" : ""}" type="button" data-index="${index}">
+          <span class="lesson-num"><span>${index + 1}</span></span><span class="lesson-link-text">${lesson.navTitle || lesson.title}</span>
+        </button>`).join("")}`;
     nav.innerHTML = html;
     nav.querySelectorAll(".lesson-link").forEach(button => {
       button.onclick = () => {
@@ -62,13 +63,19 @@ const App = {
   render() {
     this.renderNav();
     if (this.state.landing && this.state.mode === "student") {
+      document.title = "Lesson 1 – How to Tell a Christmas Story | TeeTalkEnglish";
       this.renderLanding();
     } else if (this.state.mode === "teacher") {
       const lesson = lessons[this.state.lessonIndex];
+      document.title = `${lesson.title} | TeeTalkEnglish`;
       document.getElementById("app").innerHTML = Teacher.render(lesson, this.state.lessonIndex);
       Teacher.bind(lesson, this.state.lessonIndex);
       Teacher.updateTimer();
+    } else if (this.state.lessonIndex === 1) {
+      document.title = `${lessons[this.state.lessonIndex].title} | TeeTalkEnglish`;
+      ChristmasCarol.render();
     } else {
+      document.title = `${lessons[this.state.lessonIndex].title} | TeeTalkEnglish`;
       this.renderStudent();
     }
   },
@@ -167,6 +174,16 @@ const App = {
           <div><span class="course-season">Standalone public-speaking lesson</span><h2>From reading to storytelling</h2></div>
           <div class="course-stats"><span><strong>2–3</strong><small>Minutes</small></span><span><strong>1</strong><small>Christmas story</small></span><span><strong>5</strong><small>Vocabulary groups</small></span></div>
         </div>
+        <section class="lesson-index" aria-labelledby="moreLessonsHeading">
+          <div class="week-heading"><span>MORE TO LEARN</span><h2 id="moreLessonsHeading">Christmas English Lessons</h2></div>
+          <article class="lesson-card carol-index-card ${data.completed[2] ? "is-complete" : ""}">
+            <img class="lesson-card-thumbnail" src="https://img.youtube.com/vi/x0R5kyysPRw/hqdefault.jpg" alt="A Christmas Carol animated story thumbnail" loading="lazy">
+            <div class="lesson-card-level">A2–B1 · VOCABULARY, LISTENING AND SPEAKING</div>
+            <h3>A Christmas Carol – Christmas Vocabulary</h3>
+            <p class="lesson-card-description">Learn useful Christmas words and expressions through a classic Christmas story.</p>
+            <div class="lesson-card-footer"><small>${data.completed[2] ? "Lesson complete" : "Classic story · practical English"}</small><button type="button" class="start-lesson" id="startCarolLesson">${data.completed[2] ? "Review lesson" : "Start Learning"} <span>→</span></button></div>
+          </article>
+        </section>
         <section class="storytelling-part" id="storytellingPart">
           <div class="part-heading"><span>PART 1</span><h2>What Makes a Good Storyteller?</h2></div>
           <p class="part-intro">Reading is not the same as storytelling. A good storyteller makes the audience feel part of the story.</p>
@@ -306,6 +323,12 @@ const App = {
       </div>`;
 
     document.getElementById("startStandaloneLesson").onclick = () => document.getElementById("storytellingPart").scrollIntoView({ behavior:"smooth" });
+    document.getElementById("startCarolLesson").onclick = () => {
+      this.state.lessonIndex = 1;
+      this.state.landing = false;
+      this.render();
+      window.scrollTo({ top:0, behavior:"smooth" });
+    };
     document.getElementById("practiceStory").onclick = () => {
       document.getElementById("storyMap").scrollIntoView({ behavior:"smooth" });
     };
@@ -605,7 +628,7 @@ const App = {
     this.state.timerId = null;
   },
 
-  async toggleRecording() {
+  async toggleRecording(buttonId = "studentRecord", statusId = "recordingStatus") {
     if (this.state.recorder && this.state.recorder.state === "recording") {
       this.state.recorder.stop();
       return;
@@ -615,17 +638,21 @@ const App = {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       this.state.chunks = [];
       this.state.recorder = new MediaRecorder(stream);
+      this.state.recordingButtonId = buttonId;
+      this.state.recordingStatusId = statusId;
       this.state.recorder.ondataavailable = event => { if (event.data.size) this.state.chunks.push(event.data); };
       this.state.recorder.onstop = () => {
         stream.getTracks().forEach(track => track.stop());
-        const status = document.getElementById("recordingStatus");
+        const status = document.getElementById(this.state.recordingStatusId);
         if (status) status.textContent = "Recording saved for this session.";
         this.state.chunks = [];
+        const button = document.getElementById(this.state.recordingButtonId);
+        if (button) button.textContent = this.state.recordingButtonId === "challengeRecord" ? "Record your speaking practice" : "Start speaking practice recording";
       };
       this.state.recorder.start();
-      const status = document.getElementById("recordingStatus");
+      const status = document.getElementById(statusId);
       if (status) status.textContent = "● Recording...";
-      const button = document.getElementById("studentRecord") || document.getElementById("teacherRecord");
+      const button = document.getElementById(buttonId);
       if (button) button.textContent = "Stop recording";
     } catch (_) {
       this.toast("Microphone permission was not granted.");
