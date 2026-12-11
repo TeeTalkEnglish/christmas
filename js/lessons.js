@@ -68,5 +68,36 @@ const lessons = [
     challenge: "Talk about Christmas and use at least five new vocabulary words.",
     time: [60,120],
     level: "A2–B1"
+  },
+  {
+    week: "BOOK 1 · CHRISTMAS PUBLIC SPEAKING",
+    title: "Christmas MC Skills",
+    navTitle: "Christmas MC Skills",
+    instructions: "Practise welcoming guests, introducing activities and hosting a Christmas gathering in your own words.",
+    level: "A2–B1",
+    objectives: [
+      "Welcome people warmly at a family or workplace gathering.",
+      "Give Christmas wishes and make simple announcements.",
+      "Introduce activities and keep an audience engaged.",
+      "Speak clearly and confidently without memorising a complete script."
+    ],
+    expressions: [
+      "Good evening, everyone!",
+      "Welcome to our Christmas celebration!",
+      "Merry Christmas, everyone!",
+      "Let's move on to our next activity.",
+      "Thank you for being here tonight."
+    ],
+    model: "Good evening, everyone! Welcome to our Christmas celebration. It's lovely to see you all here. Let's enjoy this special evening together. Merry Christmas!",
+    pronunciation: ["Good evening, everyone!", "Merry Christmas!", "Let's move on to our next activity."],
+    activities: [
+      "Learn the five steps of hosting a gathering.",
+      "Practise family dinner and workplace party openings.",
+      "Choose useful expressions for unexpected moments.",
+      "Practise speaking from prompts, then without notes.",
+      "Host a family dinner or Australian workplace Christmas party."
+    ],
+    challenge: "Host a short Christmas celebration in your own words for 1–3 minutes.",
+    time: [60,180]
   }
 ];

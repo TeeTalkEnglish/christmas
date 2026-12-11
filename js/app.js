@@ -74,6 +74,9 @@ const App = {
     } else if (this.state.lessonIndex === 1) {
       document.title = `${lessons[this.state.lessonIndex].title} | TeeTalkEnglish`;
       ChristmasCarol.render();
+    } else if (this.state.lessonIndex === 2) {
+      document.title = `${lessons[this.state.lessonIndex].title} | TeeTalkEnglish`;
+      ChristmasMC.render();
     } else {
       document.title = `${lessons[this.state.lessonIndex].title} | TeeTalkEnglish`;
       this.renderStudent();
@@ -182,6 +185,13 @@ const App = {
             <h3>A Christmas Carol – Christmas Vocabulary</h3>
             <p class="lesson-card-description">Learn useful Christmas words and expressions through a classic Christmas story.</p>
             <div class="lesson-card-footer"><small>${data.completed[2] ? "Lesson complete" : "Classic story · practical English"}</small><button type="button" class="start-lesson" id="startCarolLesson">${data.completed[2] ? "Review lesson" : "Start Learning"} <span>→</span></button></div>
+          </article>
+          <article class="lesson-card carol-index-card ${data.completed[3] ? "is-complete" : ""}">
+            <img class="lesson-card-thumbnail" src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80" alt="Guests gathered around a warmly decorated Christmas dinner table" loading="lazy">
+            <div class="lesson-card-level">A2–B1 · SPEAKING, LISTENING AND PRONUNCIATION</div>
+            <h3>Christmas MC Skills</h3>
+            <p class="lesson-card-description">Learn to welcome guests, give Christmas wishes and confidently host a celebration in English.</p>
+            <div class="lesson-card-footer"><small>${data.completed[3] ? "Lesson complete" : "30–45 minutes · practical speaking"}</small><button type="button" class="start-lesson" id="startChristmasMCLesson">${data.completed[3] ? "Review lesson" : "Start Learning"} <span>→</span></button></div>
           </article>
         </section>
         <section class="storytelling-part" id="storytellingPart">
@@ -325,6 +335,12 @@ const App = {
     document.getElementById("startStandaloneLesson").onclick = () => document.getElementById("storytellingPart").scrollIntoView({ behavior:"smooth" });
     document.getElementById("startCarolLesson").onclick = () => {
       this.state.lessonIndex = 1;
+      this.state.landing = false;
+      this.render();
+      window.scrollTo({ top:0, behavior:"smooth" });
+    };
+    document.getElementById("startChristmasMCLesson").onclick = () => {
+      this.state.lessonIndex = 2;
       this.state.landing = false;
       this.render();
       window.scrollTo({ top:0, behavior:"smooth" });
@@ -599,11 +615,11 @@ const App = {
     document.getElementById("storyResult").textContent = cards.every((card,i) => Number(card.dataset.order) === i) ? "Excellent — the story is in the correct order." : "Try again: begin with Mary and Joseph.";
   },
 
-  speak(text) {
+  speak(text, language = "en-US") {
     if (!("speechSynthesis" in window)) { this.toast("Text-to-speech is not available in this browser."); return; }
     speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "en-US";
+    utterance.lang = language;
     utterance.rate = .82;
     speechSynthesis.speak(utterance);
   },
