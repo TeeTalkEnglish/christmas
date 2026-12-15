@@ -41,36 +41,82 @@ const lessons = [
   },
   {
     week: "CHRISTMAS VOCABULARY",
-    title: "A Christmas Carol – Christmas Vocabulary",
-    navTitle: "A Christmas Carol",
+    progressId: 2,
+    title: "A Christmas Carol Part 1: Scrooge Meets the Ghost of Jacob Marley | Christmas Stories for Kids",
+    navTitle: "Carol 1 · Scrooge and Marley",
     objectives: [
-      "Understand 12 useful words from a classic Christmas story.",
-      "Practise listening and clear pronunciation.",
-      "Use the new vocabulary in your own sentences."
+      "Understand eight useful words from this story episode.",
+      "Answer comprehension questions about Scrooge and Marley.",
+      "Retell the important events in your own words.",
+      "Prepare notes for a short oral presentation."
     ],
-    instructions: "Learn useful Christmas words and expressions through a classic Christmas story.",
+    instructions: "Watch part one, study its vocabulary and explain what happens in your own words.",
     expressions: [
-      "Merry Christmas!",
-      "Christmas dinner",
-      "Ask for help",
-      "Give money to charity",
-      "Treat someone badly",
-      "Be kind to others"
+      "At the beginning…",
+      "Scrooge is… because…",
+      "Fred invites him to…",
+      "Then Marley’s ghost…",
+      "I think Scrooge should…"
     ],
-    model: "Christmas Eve is a time to be cheerful, invite people to dinner and be kind to others.",
-    pronunciation: ["Christmas Eve", "cheerful", "nephew", "greedy", "miser", "employee"],
+    model: "First, Scrooge refuses Fred’s invitation. Later, Marley’s ghost visits him and gives him a warning.",
+    pronunciation: ["miser", "clerk", "charity", "chain", "warn"],
     activities: [
-      "Watch the story once to understand it.",
-      "Listen again for familiar and unfamiliar words.",
-      "Study the vocabulary and expressions.",
-      "Practise answering the Christmas speaking questions."
+      "Watch the video once for the main idea.",
+      "Learn the story vocabulary and practise pronunciation.",
+      "Complete the comprehension, fill-in-the-blank and matching activities.",
+      "Retell the episode using keywords, not a memorised script."
     ],
-    challenge: "Talk about Christmas and use at least five new vocabulary words.",
+    challenge: "Retell Scrooge and Marley’s story in your own words.",
     time: [60,120],
     level: "A2–B1"
   },
   {
+    week: "CHRISTMAS CAROL · STORY 2",
+    progressId: 4,
+    title: "A Christmas Carol Part 2: The Ghost of Christmas Past | Christmas Stories for Kids | Rosie & Theo",
+    navTitle: "Carol 2 · Christmas Past",
+    instructions: "Watch the first spirit take Scrooge into his past. Describe the memories and Scrooge’s reactions.",
+    model: "The Ghost of Christmas Past takes Scrooge to memories from his earlier life.",
+    activities: ["Watch the video.", "Learn the episode vocabulary.", "Answer the comprehension questions.", "Retell the memories in your own words."],
+    level: "A2–B1",
+    objectives: ["Learn eight words from this episode.", "Describe Scrooge’s memories.", "Prepare your own short retelling."]
+  },
+  {
+    week: "CHRISTMAS CAROL · STORY 3",
+    progressId: 5,
+    title: "A Christmas Carol, Part 3: Tiny Tim's Christmas | Christmas Stories for Kids | Rosie & Theo",
+    navTitle: "Carol 3 · Tiny Tim",
+    instructions: "Watch Scrooge see Christmas with the Cratchit family. Explain what he learns from them.",
+    model: "Scrooge sees how the Cratchit family celebrates Christmas together.",
+    activities: ["Watch the video.", "Learn the episode vocabulary.", "Answer the comprehension questions.", "Explain what Scrooge learns from the family."],
+    level: "A2–B1",
+    objectives: ["Learn eight words from this episode.", "Describe Tiny Tim and the Cratchit family.", "Share your opinion about the story."]
+  },
+  {
+    week: "CHRISTMAS CAROL · STORY 4",
+    progressId: 6,
+    title: "A Christmas Carol Part 4: The Last Spirit and Christmas Morning",
+    navTitle: "Carol 4 · Christmas Morning",
+    instructions: "Watch Scrooge face the future and describe how he behaves on Christmas morning.",
+    model: "After seeing the future, Scrooge wakes on Christmas morning ready to change.",
+    activities: ["Watch the video.", "Learn the episode vocabulary.", "Answer the comprehension questions.", "Retell the ending in order."],
+    level: "A2–B1",
+    objectives: ["Learn eight words from this episode.", "Retell the ending in order.", "Prepare a conclusion for your presentation."]
+  },
+  {
+    week: "FINAL CHRISTMAS CAROL PROJECT",
+    progressId: 7,
+    title: "CHRISTMAS CAROL PRESENTATION",
+    navTitle: "Final presentation",
+    instructions: "Choose one story and prepare a short oral presentation in your own words.",
+    model: "Plan an introduction, important events, a personal learning point and a conclusion.",
+    activities: ["Choose one of the four stories.", "Make notes for each presentation section.", "Practise speaking aloud.", "Complete the self-assessment checklist."],
+    level: "A2–B1",
+    objectives: ["Plan a presentation with a clear beginning, middle and ending.", "Review vocabulary from your chosen story.", "Practise speaking clearly and confidently."]
+  },
+  {
     week: "BOOK 1 · CHRISTMAS PUBLIC SPEAKING",
+    progressId: 3,
     title: "Christmas MC Skills",
     navTitle: "Christmas MC Skills",
     instructions: "Practise welcoming guests, introducing activities and hosting a Christmas gathering in your own words.",

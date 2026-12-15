@@ -18,8 +18,9 @@ const App = {
 
   bindHeader() {
     document.getElementById("resetProgress").onclick = () => {
-      if (!confirm("Reset this lesson's progress and evaluation?")) return;
+      if (!confirm("Reset all lesson progress, evaluations and presentation notes?")) return;
       localStorage.removeItem(Progress.key);
+      localStorage.removeItem(ChristmasCarol.progressKey);
       this.state.landing = true;
       this.updateProgress();
       this.render();
@@ -45,25 +46,35 @@ const App = {
     const saved = Progress.load();
     let html = `<div class="lesson-nav-group">CHRISTMAS LESSONS</div>
       ${lessons.map((lesson, index) => `
-        <button class="lesson-link ${!this.state.landing && this.state.lessonIndex === index ? "active" : ""} ${saved.completed[index + 1] ? "complete" : ""}" type="button" data-index="${index}">
+        <button class="lesson-link ${!this.state.landing && this.state.lessonIndex === index ? "active" : ""} ${saved.completed[this.progressId(index)] ? "complete" : ""}" type="button" data-index="${index}">
           <span class="lesson-num"><span>${index + 1}</span></span><span class="lesson-link-text">${lesson.navTitle || lesson.title}</span>
         </button>`).join("")}`;
     nav.innerHTML = html;
     nav.querySelectorAll(".lesson-link").forEach(button => {
       button.onclick = () => {
-        this.state.lessonIndex = Number(button.dataset.index);
-        this.state.landing = false;
-        this.state.timerSeconds = 120;
-        this.stopTimer();
-        this.render();
+        this.goToLesson(Number(button.dataset.index));
       };
     });
+  },
+
+  progressId(index) {
+    return lessons[index].progressId || index + 1;
+  },
+
+  goToLesson(index) {
+    ChristmasCarol.stopProjectTimer();
+    this.state.lessonIndex = index;
+    this.state.landing = false;
+    this.state.timerSeconds = 120;
+    this.stopTimer();
+    this.render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   },
 
   render() {
     this.renderNav();
     if (this.state.landing && this.state.mode === "student") {
-      document.title = "Lesson 1 – How to Tell a Christmas Story | TeeTalkEnglish";
+      document.title = "Christmas Storytelling | TeeTalkEnglish";
       this.renderLanding();
     } else if (this.state.mode === "teacher") {
       const lesson = lessons[this.state.lessonIndex];
@@ -71,10 +82,13 @@ const App = {
       document.getElementById("app").innerHTML = Teacher.render(lesson, this.state.lessonIndex);
       Teacher.bind(lesson, this.state.lessonIndex);
       Teacher.updateTimer();
-    } else if (this.state.lessonIndex === 1) {
+    } else if (this.state.lessonIndex >= 1 && this.state.lessonIndex <= 4) {
       document.title = `${lessons[this.state.lessonIndex].title} | TeeTalkEnglish`;
-      ChristmasCarol.render();
-    } else if (this.state.lessonIndex === 2) {
+      ChristmasCarol.render(this.state.lessonIndex - 1);
+    } else if (this.state.lessonIndex === 5) {
+      document.title = `${lessons[this.state.lessonIndex].title} | TeeTalkEnglish`;
+      ChristmasCarol.renderProject();
+    } else if (this.state.lessonIndex === 6) {
       document.title = `${lessons[this.state.lessonIndex].title} | TeeTalkEnglish`;
       ChristmasMC.render();
     } else {
@@ -152,6 +166,19 @@ const App = {
         </div>
       </section>`).join("");
     const complete = !!data.completed[1];
+    const carolCards = ChristmasCarol.stories.map((story, storyIndex) => {
+      const done = !!data.completed[story.progressId];
+      return `<article class="lesson-card carol-index-card ${done ? "is-complete" : ""}">
+        <img class="lesson-card-thumbnail" src="https://img.youtube.com/vi/${story.videoId}/hqdefault.jpg" alt="${story.title} thumbnail" loading="lazy">
+        <div class="lesson-card-level">A2–B1 · STORY ${storyIndex + 1} OF 4</div>
+        <h3>${story.title}</h3>
+        <p class="lesson-card-description">${story.summary}</p>
+        <div class="lesson-card-footer"><small>${done ? "Lesson complete" : "Video · vocabulary · speaking"}</small><button type="button" class="start-lesson" data-start-lesson="${storyIndex + 1}">${done ? "Review lesson" : "Start lesson"} <span>→</span></button></div>
+      </article>`;
+    }).join("");
+    const presentationReady = ChristmasCarol.stories.every(story => data.completed[story.progressId]);
+    const presentationDone = !!data.completed[lessons[5].progressId];
+    const mcDone = !!data.completed[lessons[6].progressId];
 
     document.getElementById("app").innerHTML = `
       <div class="christmas-landing">
@@ -178,21 +205,24 @@ const App = {
           <div class="course-stats"><span><strong>2–3</strong><small>Minutes</small></span><span><strong>1</strong><small>Christmas story</small></span><span><strong>5</strong><small>Vocabulary groups</small></span></div>
         </div>
         <section class="lesson-index" aria-labelledby="moreLessonsHeading">
-          <div class="week-heading"><span>MORE TO LEARN</span><h2 id="moreLessonsHeading">Christmas English Lessons</h2></div>
-          <article class="lesson-card carol-index-card ${data.completed[2] ? "is-complete" : ""}">
-            <img class="lesson-card-thumbnail" src="https://img.youtube.com/vi/x0R5kyysPRw/hqdefault.jpg" alt="A Christmas Carol animated story thumbnail" loading="lazy">
-            <div class="lesson-card-level">A2–B1 · VOCABULARY, LISTENING AND SPEAKING</div>
-            <h3>A Christmas Carol – Christmas Vocabulary</h3>
-            <p class="lesson-card-description">Learn useful Christmas words and expressions through a classic Christmas story.</p>
-            <div class="lesson-card-footer"><small>${data.completed[2] ? "Lesson complete" : "Classic story · practical English"}</small><button type="button" class="start-lesson" id="startCarolLesson">${data.completed[2] ? "Review lesson" : "Start Learning"} <span>→</span></button></div>
-          </article>
-          <article class="lesson-card carol-index-card ${data.completed[3] ? "is-complete" : ""}">
+          <div class="week-heading"><span>FOUR-PART STORY COURSE</span><h2 id="moreLessonsHeading">A Christmas Carol: Watch, Learn and Present</h2></div>
+          <div class="lesson-card-grid">
+            ${carolCards}
+            <article class="lesson-card carol-index-card ${presentationDone ? "is-complete" : ""}">
+              <img class="lesson-card-thumbnail" src="https://img.youtube.com/vi/${ChristmasCarol.stories[3].videoId}/hqdefault.jpg" alt="Christmas Carol final presentation project" loading="lazy">
+              <div class="lesson-card-level">${presentationReady ? "READY FOR THE FINAL PROJECT" : "UNLOCK AFTER FOUR LESSONS"}</div>
+              <h3>CHRISTMAS CAROL PRESENTATION</h3>
+              <p class="lesson-card-description">Choose one story, plan your talk, practise speaking and check your presentation skills.</p>
+              <div class="lesson-card-footer"><small>${presentationDone ? "Project complete" : `${ChristmasCarol.stories.filter(story => data.completed[story.progressId]).length} of 4 story lessons complete`}</small><button type="button" class="start-lesson" data-start-lesson="5">${presentationReady ? "Open project" : "View requirements"} <span>→</span></button></div>
+            </article>
+            <article class="lesson-card carol-index-card ${mcDone ? "is-complete" : ""}">
             <img class="lesson-card-thumbnail" src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80" alt="Guests gathered around a warmly decorated Christmas dinner table" loading="lazy">
             <div class="lesson-card-level">A2–B1 · SPEAKING, LISTENING AND PRONUNCIATION</div>
             <h3>Christmas MC Skills</h3>
             <p class="lesson-card-description">Learn to welcome guests, give Christmas wishes and confidently host a celebration in English.</p>
-            <div class="lesson-card-footer"><small>${data.completed[3] ? "Lesson complete" : "30–45 minutes · practical speaking"}</small><button type="button" class="start-lesson" id="startChristmasMCLesson">${data.completed[3] ? "Review lesson" : "Start Learning"} <span>→</span></button></div>
-          </article>
+            <div class="lesson-card-footer"><small>${mcDone ? "Lesson complete" : "30–45 minutes · practical speaking"}</small><button type="button" class="start-lesson" data-start-lesson="6">${mcDone ? "Review lesson" : "Start learning"} <span>→</span></button></div>
+            </article>
+          </div>
         </section>
         <section class="storytelling-part" id="storytellingPart">
           <div class="part-heading"><span>PART 1</span><h2>What Makes a Good Storyteller?</h2></div>
@@ -333,18 +363,7 @@ const App = {
       </div>`;
 
     document.getElementById("startStandaloneLesson").onclick = () => document.getElementById("storytellingPart").scrollIntoView({ behavior:"smooth" });
-    document.getElementById("startCarolLesson").onclick = () => {
-      this.state.lessonIndex = 1;
-      this.state.landing = false;
-      this.render();
-      window.scrollTo({ top:0, behavior:"smooth" });
-    };
-    document.getElementById("startChristmasMCLesson").onclick = () => {
-      this.state.lessonIndex = 2;
-      this.state.landing = false;
-      this.render();
-      window.scrollTo({ top:0, behavior:"smooth" });
-    };
+    document.querySelectorAll("[data-start-lesson]").forEach(button => button.onclick = () => this.goToLesson(Number(button.dataset.startLesson)));
     document.getElementById("practiceStory").onclick = () => {
       document.getElementById("storyMap").scrollIntoView({ behavior:"smooth" });
     };
@@ -459,7 +478,8 @@ const App = {
 
   renderStudent() {
     const lesson = lessons[this.state.lessonIndex];
-    const saved = Progress.getLesson(this.state.lessonIndex + 1);
+    const lessonProgressId = this.progressId(this.state.lessonIndex);
+    const saved = Progress.getLesson(lessonProgressId);
     const confidence = Progress.load().confidence || "beginner";
     document.getElementById("app").innerHTML = `
       <div class="lesson-header">
@@ -576,8 +596,8 @@ const App = {
     document.getElementById("completeLesson").onclick = () => {
       const scores = {};
       document.querySelectorAll("[data-self]").forEach(input => scores[input.dataset.self] = Number(input.value));
-      Progress.saveAssessment(this.state.lessonIndex + 1, scores, document.getElementById("studentFeedback").value);
-      Progress.complete(this.state.lessonIndex + 1);
+      Progress.saveAssessment(lessonProgressId, scores, document.getElementById("studentFeedback").value);
+      Progress.complete(lessonProgressId);
       this.updateProgress();
       this.render();
       this.toast("Lesson marked complete.");
@@ -663,13 +683,13 @@ const App = {
         if (status) status.textContent = "Recording saved for this session.";
         this.state.chunks = [];
         const button = document.getElementById(this.state.recordingButtonId);
-        if (button) button.textContent = this.state.recordingButtonId === "challengeRecord" ? "Record your speaking practice" : "Start speaking practice recording";
+        if (button) button.textContent = button.dataset.recordStart || (this.state.recordingButtonId === "challengeRecord" ? "Record your speaking practice" : "Start speaking practice recording");
       };
       this.state.recorder.start();
       const status = document.getElementById(statusId);
       if (status) status.textContent = "● Recording...";
       const button = document.getElementById(buttonId);
-      if (button) button.textContent = "Stop recording";
+      if (button) button.textContent = button.dataset.recordStop || "Stop recording";
     } catch (_) {
       this.toast("Microphone permission was not granted.");
     }
@@ -677,7 +697,7 @@ const App = {
 
   updateProgress() {
     const data = Progress.load();
-    const count = lessons.filter((_, i) => data.completed[i + 1]).length;
+    const count = lessons.filter((_, i) => data.completed[this.progressId(i)]).length;
     const percent = Math.round(count / lessons.length * 100);
     document.getElementById("coursePercent").textContent = percent + "%";
     document.getElementById("courseProgress").style.width = percent + "%";

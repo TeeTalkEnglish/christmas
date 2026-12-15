@@ -80,8 +80,9 @@ const Teacher = {
       const data = Progress.load();
       data.improvementGoal = goal;
       Progress.save(data);
-      Progress.saveAssessment(index + 1, scores, feedback);
-      Progress.complete(index + 1);
+      const progressId = lesson.progressId || index + 1;
+      Progress.saveAssessment(progressId, scores, feedback);
+      Progress.complete(progressId);
       App.updateProgress();
       App.toast("Scores and lesson progress saved.");
     };
@@ -89,7 +90,7 @@ const Teacher = {
   },
 
   bindSavedAssessment(index) {
-    const saved = Progress.getLesson(index + 1);
+    const saved = Progress.getLesson(lesson.progressId || index + 1);
     const data = Progress.load();
     document.querySelectorAll("#teacherScores input").forEach(input => {
       if (saved.scores[input.dataset.score]) input.value = saved.scores[input.dataset.score];
