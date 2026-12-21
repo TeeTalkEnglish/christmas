@@ -231,6 +231,9 @@ h1 { margin:7px 0 8px; font-size:clamp(28px,4vw,44px); line-height:1.08; letter-
 }
 .hero-cta:hover, .start-lesson:hover { transform:translateY(-2px); background:#A12631; }
 .hero-cta span { margin-left:12px; }
+.hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.hero-share-link { min-height:48px; padding:0 16px; border:1px solid rgba(255,255,255,.65); border-radius:999px; background:transparent; color:white; font-weight:800; }
+.hero-share-link:hover { background:rgba(255,255,255,.12); }
 .hero-illustration { position:relative; min-height:520px; }
 .snow-fall {
   position:absolute; inset:0;
@@ -283,7 +286,7 @@ h1 { margin:7px 0 8px; font-size:clamp(28px,4vw,44px); line-height:1.08; letter-
 .lesson-card-top { display:flex;justify-content:space-between;align-items:center }.lesson-card-number{font-family:Georgia,serif;font-size:30px;color:#C9B27C}.lesson-card-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#F4EDDC;font-size:22px}
 .lesson-card-level{margin:12px 0 6px;color:var(--christmas-red);font-size:10px;font-weight:800;letter-spacing:.12em}.lesson-card h3{margin:0;font-family:Georgia,serif;font-size:20px;line-height:1.2;color:var(--christmas-green)}.lesson-card-description{margin:10px 0 14px;color:var(--muted);font-size:14px;line-height:1.45}
 .lesson-card-progress{height:5px;border-radius:8px;background:#EFE9DC;overflow:hidden;margin-top:auto}.lesson-card-progress span{display:block;height:100%;border-radius:8px;background:var(--christmas-gold)}
-.lesson-card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.lesson-card-footer small{color:var(--muted)}.start-lesson{min-height:40px;padding:0 13px;font-size:12px}.start-lesson span{margin-left:5px}
+.lesson-card-footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.lesson-card-footer small{flex:1 1 100%;color:var(--muted)}.start-lesson{min-height:40px;padding:0 13px;font-size:12px}.start-lesson span{margin-left:5px}.copy-card-link{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:white;color:var(--christmas-green);font-size:12px;font-weight:800}.copy-card-link:hover{border-color:var(--teal);background:#f3fbf9}
 
 .storytelling-part, .vocabulary-section, .story-structure { margin-top:30px; }
 .part-heading { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }

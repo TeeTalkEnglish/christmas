@@ -10,7 +10,7 @@ const App = {
   },
 
   init() {
-    this.readLessonFromHash();
+    this.readLessonFromUrl();
     this.renderNav();
     this.updateProgress();
     this.bindHeader();
@@ -20,6 +20,20 @@ const App = {
       window.scrollTo({ top: 0 });
     });
     this.render();
+  },
+
+  readLessonFromUrl() {
+    const pageName = window.location.pathname.split("/").pop().toLowerCase();
+    if (pageName && pageName !== "index.html" && pageName.endsWith(".html")) {
+      const slug = pageName.slice(0, -5);
+      const index = lessons.findIndex(lesson => lesson.slug === slug);
+      if (index >= 0) {
+        this.state.lessonIndex = index;
+        this.state.landing = false;
+        return;
+      }
+    }
+    this.readLessonFromHash();
   },
 
   readLessonFromHash() {
@@ -43,16 +57,12 @@ const App = {
       localStorage.removeItem(Progress.key);
       localStorage.removeItem(ChristmasCarol.progressKey);
       this.state.landing = true;
-      window.history.pushState(null, "", window.location.pathname + window.location.search);
-      this.updateProgress();
-      this.render();
-      this.toast("Lesson progress reset.");
+      window.location.href = "index.html";
     };
     document.querySelector(".brand").onclick = event => {
       event.preventDefault();
       this.state.landing = true;
-      window.history.pushState(null, "", window.location.pathname + window.location.search);
-      this.render();
+      window.location.href = "index.html";
     };
     document.getElementById("copyLessonLink").onclick = () => this.copyLessonLink();
     document.getElementById("modeToggle").onclick = () => {
@@ -70,7 +80,7 @@ const App = {
     const saved = Progress.load();
     let html = `<div class="lesson-nav-group">CHRISTMAS LESSONS</div>
       ${lessons.map((lesson, index) => `
-        <a class="lesson-link ${!this.state.landing && this.state.lessonIndex === index ? "active" : ""} ${saved.completed[this.progressId(index)] ? "complete" : ""}" href="#${lesson.slug}" data-index="${index}">
+        <a class="lesson-link ${!this.state.landing && this.state.lessonIndex === index ? "active" : ""} ${saved.completed[this.progressId(index)] ? "complete" : ""}" href="${lesson.slug}.html" data-index="${index}">
           <span class="lesson-num"><span>${index + 1}</span></span><span class="lesson-link-text">${lesson.navTitle || lesson.title}</span>
         </a>`).join("")}`
     nav.innerHTML = html;
@@ -92,10 +102,11 @@ const App = {
     button.hidden = this.state.landing;
   },
 
-  async copyLessonLink() {
-    if (this.state.landing) return;
-    const lesson = lessons[this.state.lessonIndex];
-    const url = `${window.location.origin}${window.location.pathname}${window.location.search}#${lesson.slug}`;
+  async copyLessonLink(index = this.state.lessonIndex) {
+    const lesson = lessons[index];
+    if (!lesson) return;
+    const base = window.location.href.replace(/[^/]*$/, "");
+    const url = `${base}${lesson.slug}.html`;
     try {
       await navigator.clipboard.writeText(url);
       this.toast("Lesson link copied.");
@@ -105,10 +116,20 @@ const App = {
       input.style.position = "fixed";
       input.style.opacity = "0";
       document.body.appendChild(input);
-      input.select();
-      document.execCommand("copy");
-      input.remove();
-      this.toast("Lesson link copied.");
+      let copied = false;
+      try {
+        input.select();
+        copied = document.execCommand("copy");
+      } catch (_) {
+        copied = false;
+      } finally {
+        input.remove();
+      }
+      if (copied) {
+        this.toast("Lesson link copied.");
+      } else {
+        window.prompt("Copy this lesson link:", url);
+      }
     }
   },
 
@@ -119,9 +140,7 @@ const App = {
     this.state.timerSeconds = 120;
     this.stopTimer();
     const slug = lessons[index]?.slug;
-    if (slug) window.location.hash = slug;
-    this.render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (slug) window.location.href = `${slug}.html`;
   },
 
   render() {
@@ -227,7 +246,7 @@ const App = {
         <div class="lesson-card-level">A2–B1 · STORY ${storyIndex + 1} OF 4</div>
         <h3>${story.title}</h3>
         <p class="lesson-card-description">${story.summary}</p>
-        <div class="lesson-card-footer"><small>${done ? "Lesson complete" : "Video · vocabulary · speaking"}</small><button type="button" class="start-lesson" data-start-lesson="${storyIndex + 1}">${done ? "Review lesson" : "Start lesson"} <span>→</span></button></div>
+        <div class="lesson-card-footer"><small>${done ? "Lesson complete" : "Video · vocabulary · speaking"}</small><button type="button" class="copy-card-link" data-copy-lesson-link="${storyIndex + 1}">Copy link</button><button type="button" class="start-lesson" data-start-lesson="${storyIndex + 1}">${done ? "Review lesson" : "Start lesson"} <span>→</span></button></div>
       </article>`;
     }).join("");
     const presentationReady = ChristmasCarol.stories.every(story => data.completed[story.progressId]);
@@ -243,7 +262,7 @@ const App = {
             <h1>HOW TO TELL<br><em>A CHRISTMAS STORY</em></h1>
             <p class="hero-subtitle">Lesson 1 · For beginner storytellers</p>
             <p class="hero-support">Stand up. Look at the audience. Tell the story with confidence.</p>
-            <button type="button" class="hero-cta" id="startStandaloneLesson">${complete ? "Review the lesson" : "Start the lesson"} <span>→</span></button>
+            <div class="hero-actions"><button type="button" class="hero-cta" id="startStandaloneLesson">${complete ? "Review the lesson" : "Start the lesson"} <span>→</span></button><button type="button" class="hero-share-link" data-copy-lesson-link="0">Copy lesson link</button></div>
           </div>
           <div class="hero-illustration" aria-label="Decorated Christmas trees and gifts">
             <div class="snow-fall" aria-hidden="true"></div>
@@ -267,14 +286,14 @@ const App = {
               <div class="lesson-card-level">${presentationReady ? "READY FOR THE FINAL PROJECT" : "UNLOCK AFTER FOUR LESSONS"}</div>
               <h3>CHRISTMAS CAROL PRESENTATION</h3>
               <p class="lesson-card-description">Choose one story, plan your talk, practise speaking and check your presentation skills.</p>
-              <div class="lesson-card-footer"><small>${presentationDone ? "Project complete" : `${ChristmasCarol.stories.filter(story => data.completed[story.progressId]).length} of 4 story lessons complete`}</small><button type="button" class="start-lesson" data-start-lesson="5">${presentationReady ? "Open project" : "View requirements"} <span>→</span></button></div>
+              <div class="lesson-card-footer"><small>${presentationDone ? "Project complete" : `${ChristmasCarol.stories.filter(story => data.completed[story.progressId]).length} of 4 story lessons complete`}</small><button type="button" class="copy-card-link" data-copy-lesson-link="5">Copy link</button><button type="button" class="start-lesson" data-start-lesson="5">${presentationReady ? "Open project" : "View requirements"} <span>→</span></button></div>
             </article>
             <article class="lesson-card carol-index-card ${mcDone ? "is-complete" : ""}">
             <img class="lesson-card-thumbnail" src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80" alt="Guests gathered around a warmly decorated Christmas dinner table" loading="lazy">
             <div class="lesson-card-level">A2–B1 · SPEAKING, LISTENING AND PRONUNCIATION</div>
             <h3>Christmas MC Skills</h3>
             <p class="lesson-card-description">Learn to welcome guests, give Christmas wishes and confidently host a celebration in English.</p>
-            <div class="lesson-card-footer"><small>${mcDone ? "Lesson complete" : "30–45 minutes · practical speaking"}</small><button type="button" class="start-lesson" data-start-lesson="6">${mcDone ? "Review lesson" : "Start learning"} <span>→</span></button></div>
+            <div class="lesson-card-footer"><small>${mcDone ? "Lesson complete" : "30–45 minutes · practical speaking"}</small><button type="button" class="copy-card-link" data-copy-lesson-link="6">Copy link</button><button type="button" class="start-lesson" data-start-lesson="6">${mcDone ? "Review lesson" : "Start learning"} <span>→</span></button></div>
             </article>
           </div>
         </section>
@@ -418,6 +437,7 @@ const App = {
 
     document.getElementById("startStandaloneLesson").onclick = () => this.goToLesson(0);
     document.querySelectorAll("[data-start-lesson]").forEach(button => button.onclick = () => this.goToLesson(Number(button.dataset.startLesson)));
+    document.querySelectorAll("[data-copy-lesson-link]").forEach(button => button.onclick = () => this.copyLessonLink(Number(button.dataset.copyLessonLink)));
     document.getElementById("practiceStory").onclick = () => {
       document.getElementById("storyMap").scrollIntoView({ behavior:"smooth" });
     };
