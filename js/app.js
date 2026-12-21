@@ -10,10 +10,31 @@ const App = {
   },
 
   init() {
+    this.readLessonFromHash();
     this.renderNav();
     this.updateProgress();
     this.bindHeader();
+    window.addEventListener("hashchange", () => {
+      this.readLessonFromHash();
+      this.render();
+      window.scrollTo({ top: 0 });
+    });
     this.render();
+  },
+
+  readLessonFromHash() {
+    const slug = window.location.hash.replace(/^#/, "").trim();
+    if (!slug) {
+      this.state.landing = true;
+      return;
+    }
+    const index = lessons.findIndex(lesson => lesson.slug === slug);
+    if (index >= 0) {
+      this.state.lessonIndex = index;
+      this.state.landing = false;
+    } else {
+      this.state.landing = true;
+    }
   },
 
   bindHeader() {
@@ -22,6 +43,7 @@ const App = {
       localStorage.removeItem(Progress.key);
       localStorage.removeItem(ChristmasCarol.progressKey);
       this.state.landing = true;
+      window.history.pushState(null, "", window.location.pathname + window.location.search);
       this.updateProgress();
       this.render();
       this.toast("Lesson progress reset.");
@@ -29,8 +51,10 @@ const App = {
     document.querySelector(".brand").onclick = event => {
       event.preventDefault();
       this.state.landing = true;
+      window.history.pushState(null, "", window.location.pathname + window.location.search);
       this.render();
     };
+    document.getElementById("copyLessonLink").onclick = () => this.copyLessonLink();
     document.getElementById("modeToggle").onclick = () => {
       this.state.mode = this.state.mode === "student" ? "teacher" : "student";
       document.getElementById("modeIcon").textContent = this.state.mode === "student" ? "🎓" : "📋";
@@ -46,13 +70,14 @@ const App = {
     const saved = Progress.load();
     let html = `<div class="lesson-nav-group">CHRISTMAS LESSONS</div>
       ${lessons.map((lesson, index) => `
-        <button class="lesson-link ${!this.state.landing && this.state.lessonIndex === index ? "active" : ""} ${saved.completed[this.progressId(index)] ? "complete" : ""}" type="button" data-index="${index}">
+        <a class="lesson-link ${!this.state.landing && this.state.lessonIndex === index ? "active" : ""} ${saved.completed[this.progressId(index)] ? "complete" : ""}" href="#${lesson.slug}" data-index="${index}">
           <span class="lesson-num"><span>${index + 1}</span></span><span class="lesson-link-text">${lesson.navTitle || lesson.title}</span>
-        </button>`).join("")}`;
+        </a>`).join("")}`
     nav.innerHTML = html;
-    nav.querySelectorAll(".lesson-link").forEach(button => {
-      button.onclick = () => {
-        this.goToLesson(Number(button.dataset.index));
+    nav.querySelectorAll(".lesson-link").forEach(link => {
+      link.onclick = event => {
+        event.preventDefault();
+        this.goToLesson(Number(link.dataset.index));
       };
     });
   },
@@ -61,18 +86,47 @@ const App = {
     return lessons[index].progressId || index + 1;
   },
 
+  updateLessonLinkButton() {
+    const button = document.getElementById("copyLessonLink");
+    if (!button) return;
+    button.hidden = this.state.landing;
+  },
+
+  async copyLessonLink() {
+    if (this.state.landing) return;
+    const lesson = lessons[this.state.lessonIndex];
+    const url = `${window.location.origin}${window.location.pathname}${window.location.search}#${lesson.slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      this.toast("Lesson link copied.");
+    } catch (_) {
+      const input = document.createElement("textarea");
+      input.value = url;
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      input.remove();
+      this.toast("Lesson link copied.");
+    }
+  },
+
   goToLesson(index) {
     ChristmasCarol.stopProjectTimer();
     this.state.lessonIndex = index;
     this.state.landing = false;
     this.state.timerSeconds = 120;
     this.stopTimer();
+    const slug = lessons[index]?.slug;
+    if (slug) window.location.hash = slug;
     this.render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   },
 
   render() {
     this.renderNav();
+    this.updateLessonLinkButton();
     if (this.state.landing && this.state.mode === "student") {
       document.title = "Christmas Storytelling | TeeTalkEnglish";
       this.renderLanding();
@@ -362,7 +416,7 @@ const App = {
         </section>
       </div>`;
 
-    document.getElementById("startStandaloneLesson").onclick = () => document.getElementById("storytellingPart").scrollIntoView({ behavior:"smooth" });
+    document.getElementById("startStandaloneLesson").onclick = () => this.goToLesson(0);
     document.querySelectorAll("[data-start-lesson]").forEach(button => button.onclick = () => this.goToLesson(Number(button.dataset.startLesson)));
     document.getElementById("practiceStory").onclick = () => {
       document.getElementById("storyMap").scrollIntoView({ behavior:"smooth" });

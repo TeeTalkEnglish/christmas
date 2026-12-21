@@ -52,13 +52,14 @@ button { cursor: pointer; }
 .brand strong { display: block; font-size: 19px; }
 .brand small { display: block; color: var(--muted); margin-top: 2px; }
 .header-actions { display: flex; gap: 8px; }
-.icon-btn, .mode-btn {
+.icon-btn, .mode-btn, .copy-link-btn {
   border: 1px solid var(--line); background: white; color: var(--ink);
   min-height: 44px; border-radius: 12px;
 }
 .icon-btn { width: 44px; font-size: 19px; }
 .mode-btn { padding: 0 15px; font-weight: 700; }
-.mode-btn:hover, .icon-btn:hover { border-color: var(--teal); }
+.copy-link-btn { padding: 0 14px; font-weight: 700; }
+.copy-link-btn:hover, .mode-btn:hover, .icon-btn:hover { border-color: var(--teal); }
 
 .shell { max-width: 1450px; margin: 0 auto; display: grid; grid-template-columns: 280px minmax(0,1fr); }
 .sidebar {
@@ -75,7 +76,7 @@ button { cursor: pointer; }
 .lesson-link {
   width:100%; display:flex; align-items:center; gap:11px; text-align:left;
   border:0; background:transparent; color:var(--ink); border-radius:12px;
-  padding:10px 9px; margin:3px 0;
+  padding:10px 9px; margin:3px 0; text-decoration:none;
 }
 .lesson-link:hover { background:white; }
 .lesson-link.active { background:#dff5f4; color:#116d72; font-weight:800; }

@@ -1,5 +1,6 @@
 const lessons = [
   {
+    slug: "storytelling",
     week: "BOOK 1 · CHRISTMAS PUBLIC SPEAKING",
     title: "How to Tell a Story in Front of an Audience",
     objectives: [
@@ -40,6 +41,7 @@ const lessons = [
     extra: "Use short pauses after complete ideas. Look up at the audience after every one or two sentences."
   },
   {
+    slug: "carol-1",
     week: "CHRISTMAS VOCABULARY",
     progressId: 2,
     title: "A Christmas Carol Part 1: Scrooge Meets the Ghost of Jacob Marley | Christmas Stories for Kids",
@@ -71,6 +73,7 @@ const lessons = [
     level: "A2–B1"
   },
   {
+    slug: "carol-2",
     week: "CHRISTMAS CAROL · STORY 2",
     progressId: 4,
     title: "A Christmas Carol Part 2: The Ghost of Christmas Past | Christmas Stories for Kids | Rosie & Theo",
@@ -82,6 +85,7 @@ const lessons = [
     objectives: ["Learn eight words from this episode.", "Describe Scrooge’s memories.", "Prepare your own short retelling."]
   },
   {
+    slug: "carol-3",
     week: "CHRISTMAS CAROL · STORY 3",
     progressId: 5,
     title: "A Christmas Carol, Part 3: Tiny Tim's Christmas | Christmas Stories for Kids | Rosie & Theo",
@@ -93,6 +97,7 @@ const lessons = [
     objectives: ["Learn eight words from this episode.", "Describe Tiny Tim and the Cratchit family.", "Share your opinion about the story."]
   },
   {
+    slug: "carol-4",
     week: "CHRISTMAS CAROL · STORY 4",
     progressId: 6,
     title: "A Christmas Carol Part 4: The Last Spirit and Christmas Morning",
@@ -104,6 +109,7 @@ const lessons = [
     objectives: ["Learn eight words from this episode.", "Retell the ending in order.", "Prepare a conclusion for your presentation."]
   },
   {
+    slug: "final-presentation",
     week: "FINAL CHRISTMAS CAROL PROJECT",
     progressId: 7,
     title: "CHRISTMAS CAROL PRESENTATION",
@@ -115,6 +121,7 @@ const lessons = [
     objectives: ["Plan a presentation with a clear beginning, middle and ending.", "Review vocabulary from your chosen story.", "Practise speaking clearly and confidently."]
   },
   {
+    slug: "christmas-mc",
     week: "BOOK 1 · CHRISTMAS PUBLIC SPEAKING",
     progressId: 3,
     title: "Christmas MC Skills",
